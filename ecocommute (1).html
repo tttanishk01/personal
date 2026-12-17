@@ -1,0 +1,111 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>EcoCommute</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wght@400;600;800&display=swap">
+<style>
+:root{--bg:#f2f7f4;--ink:#10302a;--mute:#5b756d;--line:#cfe0d8;--card:#fff;--acc:#0b7a5e;--hi:#f5c400;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#0e1f1b;--ink:#e6f2ed;--mute:#8fb0a5;--line:#244039;--card:#14302a;--acc:#3ddc9e;--hi:#f5c400}}
+:root[data-theme="dark"]{--bg:#0e1f1b;--ink:#e6f2ed;--mute:#8fb0a5;--line:#244039;--card:#14302a;--acc:#3ddc9e;--hi:#f5c400}
+*{box-sizing:border-box}html{scroll-padding-top:env(safe-area-inset-top,0px)}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Archivo,system-ui,sans-serif}
+main{max-width:720px;margin:0 auto;padding:28px 18px 48px}
+h1{font-size:clamp(34px,8vw,56px);line-height:1;margin:0 0 8px;font-weight:800;letter-spacing:-.02em}
+.sub{color:var(--mute);margin:0 0 26px;max-width:46ch}
+.panel{background:var(--card);border:2px solid var(--ink);border-radius:6px;padding:18px;margin-bottom:22px}
+.row{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+label{display:block;font-weight:600;font-size:14px;margin-bottom:4px}
+input[type=number],select{width:100%;padding:10px;font:inherit;color:var(--ink);background:var(--bg);border:2px solid var(--line);border-radius:4px}
+input:focus,select:focus,button:focus-visible{outline:3px solid var(--hi);outline-offset:1px}
+.line{position:relative;margin:6px 0 0;padding-left:34px}
+.line:before{content:"";position:absolute;left:10px;top:14px;bottom:14px;width:6px;background:var(--acc);border-radius:3px}
+.stop{position:relative;padding:8px 0}
+.stop:before{content:"";position:absolute;left:-30px;top:14px;width:18px;height:18px;border-radius:50%;background:var(--card);border:4px solid var(--ink)}
+.stop.best:before{background:var(--hi)}
+.top{display:flex;justify-content:space-between;gap:8px;font-weight:600}
+.top span:last-child{font-variant-numeric:tabular-nums}
+.bar{height:10px;background:var(--line);border-radius:5px;margin-top:5px;overflow:hidden}
+.bar i{display:block;height:100%;background:var(--ink);border-radius:5px;transition:width .3s}
+.stop.best .bar i{background:var(--acc)}
+.save{border-left:8px solid var(--hi)}
+.big{font-size:clamp(30px,7vw,44px);font-weight:800;line-height:1.1}
+.mute{color:var(--mute);font-size:14px}
+.tips{display:grid;gap:10px;margin:0;padding:0;list-style:none}
+.tips li{padding:10px 12px;border:2px solid var(--line);border-radius:4px;background:var(--card)}
+.log{display:flex;gap:10px;flex-wrap:wrap;margin-top:12px}
+button{font:inherit;font-weight:600;padding:10px 16px;border-radius:4px;border:2px solid var(--ink);background:var(--hi);color:#10302a;cursor:pointer}
+button.alt{background:var(--card);color:var(--ink)}
+h2{font-size:20px;margin:0 0 12px}
+table{width:100%;border-collapse:collapse;font-size:14px}td,th{text-align:left;padding:6px 4px;border-bottom:1px solid var(--line)}
+@media(max-width:480px){.row{grid-template-columns:1fr}}
+@media(prefers-reduced-motion:reduce){.bar i{transition:none}}
+</style></head><body><main>
+<h1>EcoCommute</h1>
+<p class="sub">See what your daily trip costs the planet, and what a different way of getting to work would save.</p>
+
+<section class="panel" aria-label="Your commute">
+<div class="row">
+<div><label for="km">One-way distance (km)</label><input id="km" type="number" min="0" max="500" step="0.5" value="12"></div>
+<div><label for="days">Commute days per week</label><input id="days" type="number" min="1" max="7" value="5"></div>
+<div><label for="cur">How you travel now</label><select id="cur"></select></div>
+<div><label for="alt">Compare with</label><select id="alt"></select></div>
+</div></section>
+
+<section class="panel save" aria-live="polite">
+<div class="mute">Switching saves you</div>
+<div class="big" id="saveBig">–</div>
+<p id="saveTxt" class="mute" style="margin:6px 0 0"></p>
+</section>
+
+<section class="panel"><h2>Yearly CO₂ by mode</h2>
+<div class="line" id="line"></div>
+<p class="mute" style="margin-bottom:0">Average passenger emissions per km. Real figures vary with vehicle, fuel and occupancy.</p></section>
+
+<section class="panel"><h2>Log a greener trip</h2>
+<p class="mute" style="margin-top:0">Each time you take the lower-carbon option, log it. Totals reset when you reload.</p>
+<div class="log"><button id="logBtn">Log trip with comparison mode</button><button class="alt" id="clr">Clear log</button></div>
+<p><strong id="lt">0 trips</strong> · <span id="ls">0 kg CO₂ saved</span></p>
+<table><tbody id="hist"></tbody></table></section>
+
+<section class="panel"><h2>Easy ways to cut your commute footprint</h2>
+<ul class="tips">
+<li>Share the car with two others: emissions per person drop by about two thirds.</li>
+<li>Take metro or bus for the longest part of the trip and walk or cycle the rest.</li>
+<li>Work from home one day a week to cut about 20% of commute emissions.</li>
+<li>Keep tyres inflated and avoid hard acceleration to save fuel on every drive.</li>
+</ul></section>
+</main>
+<script>
+var M=[["Petrol car",0.17],["Motorbike",0.10],["Bus",0.08],["Carpool (3 people)",0.057],["Metro or train",0.04],["E-bike",0.02],["Cycle or walk",0]];
+var TREE=21,WEEKS=48;
+var $=function(i){return document.getElementById(i)};
+var log=[];
+M.forEach(function(m,i){["cur","alt"].forEach(function(id){var o=document.createElement("option");o.value=i;o.textContent=m[0];$(id).appendChild(o)})});
+$("cur").value=0;$("alt").value=4;
+function trips(){return (parseFloat($("days").value)||0)*WEEKS}
+function dist(){return (parseFloat($("km").value)||0)*2}
+function yearly(i){return M[i][1]*dist()*trips()}
+function perTrip(i){return M[i][1]*dist()}
+function fmt(n){return Math.round(n).toLocaleString("en-US")}
+function render(){
+ var c=+$("cur").value,a=+$("alt").value;
+ var sorted=M.map(function(m,i){return i}).sort(function(x,y){return M[y][1]-M[x][1]});
+ var max=Math.max(1,yearly(sorted[0]));
+ $("line").innerHTML=sorted.map(function(i,k){
+  var y=yearly(i),best=(k===sorted.length-1);
+  return '<div class="stop'+(best?' best':'')+'"><div class="top"><span>'+M[i][0]+(i===c?' (you)':'')+'</span><span>'+fmt(y)+' kg</span></div><div class="bar"><i style="width:'+(y/max*100)+'%"></i></div></div>'}).join("");
+ var s=yearly(c)-yearly(a);
+ if(s>0){$("saveBig").textContent=fmt(s)+" kg CO₂ a year";
+  $("saveTxt").textContent="That is "+Math.round(100*s/Math.max(1,yearly(c)))+"% of your current commute, about what "+fmt(s/TREE)+" trees absorb in a year.";}
+ else if(s<0){$("saveBig").textContent="+"+fmt(-s)+" kg CO₂ a year";$("saveTxt").textContent=M[a][0]+" would add emissions. Pick a lower-carbon mode to compare.";}
+ else{$("saveBig").textContent="No change";$("saveTxt").textContent="Choose two different modes to see the difference.";}
+ var tot=log.reduce(function(t,e){return t+e},0);
+ $("lt").textContent=log.length+(log.length===1?" trip":" trips");
+ $("ls").textContent=tot.toFixed(1)+" kg CO₂ saved";
+ $("hist").innerHTML=log.slice(-5).reverse().map(function(e,i){return "<tr><td>Trip "+(log.length-i)+"</td><td>"+M[a][0]+" instead of "+M[c][0]+"</td><td>"+e.toFixed(1)+" kg</td></tr>"}).join("");
+}
+["km","days","cur","alt"].forEach(function(id){$(id).addEventListener("input",render)});
+$("logBtn").onclick=function(){var s=perTrip(+$("cur").value)-perTrip(+$("alt").value);log.push(Math.max(0,s));render()};
+$("clr").onclick=function(){log=[];render()};
+render();
+</script></body></html>
